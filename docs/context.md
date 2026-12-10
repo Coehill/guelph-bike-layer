@@ -27,16 +27,15 @@ These notes are a navigation aid, not a substitute for reading the owning code.
 
 ## Commands and Boundaries
 
-- Create the environment with `uv venv --python python3 .venv`; install layerkit
-  from its Git source before installing `requirements.txt` as shown in README.
-- Run commands with `.venv/bin/python`, not a system `python` alias. Install the
-  test runner with `uv pip install --python .venv/bin/python pytest`, then run
-  `.venv/bin/python -m pytest` (or the corresponding test file).
-- `addressvault` is installed from the pinned public Git source in
-  `requirements.txt`, not PyPI or an unspecified local checkout.
+- Create the Conda environment from [environment.yml](../environment.yml).
+  Keep Pillow and pyproj on conda-forge so their native dependencies are
+  independently upgradable. The manifest installs `addressvault` from its
+  pinned public Git source and `layerkit` from Git.
+- Activate `guelph-bike-layer` before running `python`; see README for test
+  setup and for configuring the scheduled task to use the same environment.
 - Shared Overpass, history, publishing and tile helpers come from `layerkit`.
 - Vector generation requires tippecanoe 2.49+; Windows uses WSL.
-- `.venv/bin/python run.py build` runs download, slim, compare, vector, raster,
+- `python run.py build` runs download, slim, compare, vector, raster,
   and site. It does not publish.
 - `compare` refreshes OSM; `lcn=yes` counts as coverage, with migration
   candidates listed separately on the gap page, outside its gap counts.
@@ -47,12 +46,12 @@ These notes are a navigation aid, not a substitute for reading the owning code.
 - Lane matching prefers an aligned, same-named non-link road over a nearby
   motorway ramp; without one, the ramp remains a candidate.
 - `site` renders saved data without fetching. Preview with
-  `.venv/bin/python -m http.server 8000 --bind 127.0.0.1 --directory build/site`.
+  `python -m http.server 8000 --bind 127.0.0.1 --directory build/site`.
 - Build output is `build/site/`; data and generated output are ignored by Git.
-- `.venv/bin/python run.py publish` creates a deployment commit and force-pushes
+- `python run.py publish` creates a deployment commit and force-pushes
   the generated site to `origin`'s `gh-pages`. Check remotes first.
   Do not run publishing, scheduled updates, or remote Git writes as validation.
-- `.venv/bin/python run.py update` builds and publishes. Exit 70 means stale OSM data;
+- `python run.py update` builds and publishes. Exit 70 means stale OSM data;
   exit 75 means the link is unavailable. Preserve these scheduler contracts.
 - Preserve visible City licence attribution and the vector metadata attribution.
 - VS Code now runs as an apt-installed host application. Use `gh` and `git`
@@ -68,9 +67,8 @@ These notes are a navigation aid, not a substitute for reading the owning code.
 - 2026-11-04: Configure the optional OSM tagging-schema MCP server in `.mcp.json`.
   It provides schema-based tag tools only, does not query or edit OSM, and is not
   authoritative where schema coverage is incomplete.
-- 2026-12-05: Pin `@gander-mcp/osm-tagging-schema-mcp@3.12.0` (the package moved
-  from the `@gander-tools` scope) and run it via nvm Node 26, since 3.12.0
-  requires Node 24 or 26.
+- Pin `@gander-mcp/osm-tagging-schema-mcp@3.12.0` (moved from `@gander-tools`)
+  and select a patched Node 26 release explicitly via nvm.
 - 2026-11-04: Use native host tooling after migrating VS Code from Flatpak to apt.
   The MCP nvm launcher selects its Node version explicitly.
 
