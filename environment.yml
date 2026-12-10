@@ -1,0 +1,20 @@
+name: guelph-bike-layer
+channels:
+  - conda-forge
+  - nodefaults
+dependencies:
+  - python=3.14
+  - requests
+  - pillow
+  - ijson
+  - numpy
+  - shapely>=2.0
+  - pyproj
+  # Use patched shared libraries instead of the copies bundled in PyPI wheels.
+  - libpng>=1.6.59
+  - libcurl>=8.24.0
+  - openssl>=3.5.10
+  - pip
+  - pip:
+      - addressvault @ git+https://github.com/skfd/address-vault.git@11fda6e141062b935acf8b449e99bcffd790a122
+      - layerkit @ git+https://github.com/skfd/layer-kit.git

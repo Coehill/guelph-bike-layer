@@ -139,39 +139,39 @@ the total differs from the service's own count.
 
 ## Setup
 
-On Linux, create a project environment using
-[uv](https://docs.astral.sh/uv/getting-started/installation/):
+On Linux or Windows, create and activate the project environment using
+[Conda](https://docs.conda.io/projects/conda/en/stable/user-guide/install/):
 
 ```sh
-uv venv --python python3 .venv
-uv pip install --python .venv/bin/python 'git+https://github.com/skfd/layer-kit.git'
-uv pip install --python .venv/bin/python -r requirements.txt
+conda env create --file environment.yml
+conda activate guelph-bike-layer
 ```
 
-`addressvault` is installed from its pinned GitHub source in
-`requirements.txt`. [`layerkit`](https://github.com/skfd/layer-kit) provides
-shared Overpass, history and publish plumbing; neither package is on PyPI.
-The comparison also needs **shapely 2, numpy and pyproj**.
+Use this environment instead of the previous pip virtual environment. Conda
+installs Pillow and pyproj with patched shared libraries; reinstalling their
+current PyPI wheels would restore the bundled versions of libpng and libcurl.
+The [environment file](environment.yml) also installs `addressvault` from its
+pinned Git source and [`layerkit`](https://github.com/skfd/layer-kit) for the
+shared Overpass, history, and publishing code.
 
 On Windows, set up WSL2 + tippecanoe once; see [wsl-setup.md](wsl-setup.md).
 Elsewhere, install tippecanoe (2.49+) and the vector step runs it directly.
 
 ## Usage
 
-These commands use the Linux environment path; on Windows, use
-`.venv\Scripts\python.exe` with a Windows virtual environment.
+Run these commands with the project environment activated.
 
 ```sh
-.venv/bin/python run.py download   # fetch the City layer (smart-cached)
-.venv/bin/python run.py slim       # reduce to a slim GeoJSONL
-.venv/bin/python run.py compare    # compare City facilities with OSM
-.venv/bin/python run.py vector     # build MVT tiles via tippecanoe
-.venv/bin/python run.py raster     # build PNG tiles
-.venv/bin/python run.py site       # render local pages and history
-.venv/bin/python run.py publish    # force-push generated site to origin/gh-pages
+python run.py download   # fetch the City layer (smart-cached)
+python run.py slim       # reduce to a slim GeoJSONL
+python run.py compare    # compare City facilities with OSM
+python run.py vector     # build MVT tiles via tippecanoe
+python run.py raster     # build PNG tiles
+python run.py site       # render local pages and history
+python run.py publish    # force-push generated site to origin/gh-pages
 
-.venv/bin/python run.py build      # build locally, without publishing
-.venv/bin/python run.py update     # build + publish (scheduled entry point)
+python run.py build      # build locally, without publishing
+python run.py update     # build + publish (scheduled entry point)
 ```
 
 Build output lands in `build/site/`; that directory is what gets published.
@@ -184,7 +184,7 @@ is not a fresh editing baseline.
 For a local preview after `site`, run:
 
 ```sh
-.venv/bin/python -m http.server 8000 --bind 127.0.0.1 --directory build/site
+python -m http.server 8000 --bind 127.0.0.1 --directory build/site
 ```
 
 Open http://127.0.0.1:8000/gaps/. `site` uses saved data; run `download`,
@@ -198,14 +198,25 @@ Open http://127.0.0.1:8000/gaps/. `site` uses saved data; run `download`,
 .\schedule-remove.ps1    # unregisters it
 ```
 
+For a new or existing task, run the action's build command through
+`conda run --no-capture-output --prefix`, using absolute paths to the Conda
+executable and environment accessible to the task account. Preserve the
+working directory, logging, and any retry wrapper. Activating Conda in an
+interactive shell does not change the scheduled task. From the project
+directory, verify the command without publishing:
+
+```powershell
+& "C:\path\to\conda.exe" run --no-capture-output --prefix "C:\path\to\guelph-bike-layer-env" python run.py --help
+```
+
 Thursday, not Wednesday: Wednesday 19:30 went to toronto-poster-columns-layer
 the same day, and the slots exist so no two builds drive tippecanoe at once.
 
 ## Tests
 
 ```sh
-uv pip install --python .venv/bin/python pytest
-.venv/bin/python -m pytest
+conda install --channel conda-forge pytest
+python -m pytest
 ```
 
 ## AI development
@@ -223,9 +234,10 @@ specify version
 Ensure `uv tool dir --bin` is on `PATH`; `specify init --force` can replace
 managed files. Project notes are in [docs/context.md](docs/context.md).
 
-The optional [tagging-schema MCP server](.mcp.json) uses nvm and Node 26 for
-schema lookups; it does not query or edit OSM. Verify its suggestions against
-OSM documentation and current evidence.
+The optional [tagging-schema MCP server](.mcp.json) uses the patched Node
+26.15.0 runtime. Install it with `nvm install 26.15.0` before starting the
+server. It does not query or edit OSM. Verify its suggestions against OSM
+documentation and current evidence.
 
 ## Licence / attribution
 
